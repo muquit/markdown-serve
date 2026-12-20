@@ -46,5 +46,7 @@ if [ -n "$pids" ]; then
     fi
 fi
 
+version="$("$resolved" -version 2>/dev/null || true)"
+echo "markdown-serve version: ${version:-unknown}"
 echo "Starting: $resolved $*"
 exec "$resolved" "$@"

@@ -34,6 +34,11 @@ if ($running) {
     $running | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue
 }
 
+$version = & $resolved -version 2>$null
+if ($LASTEXITCODE -ne 0 -or -not $version) {
+    $version = "unknown"
+}
+Write-Host "markdown-serve version: $version"
 Write-Host "Starting: $resolved $Args"
 & $resolved @Args
 exit $LASTEXITCODE

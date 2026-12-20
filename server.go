@@ -33,6 +33,7 @@ type TreeNode struct {
 	Name     string
 	Path     string // slash-separated relative path for URL (files only)
 	IsDir    bool
+	Count    int // number of .md files under this node (directories only)
 	Children []*TreeNode
 }
 
@@ -92,6 +93,7 @@ func pruneAndCount(node *TreeNode) int {
 		}
 	}
 	node.Children = kept
+	node.Count = total
 	return total
 }
 

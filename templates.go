@@ -11,8 +11,8 @@ var indexTmpl = template.Must(template.New("index").Parse(`
 {{define "node"}}
 {{- if .IsDir}}
 <li>
-  <details open>
-    <summary>📁 {{.Name}}/</summary>
+  <details>
+    <summary>📁 {{.Name}}/ <span class="count">({{.Count}})</span></summary>
     <ul>{{range .Children}}{{template "node" .}}{{end}}</ul>
   </details>
 </li>
@@ -35,6 +35,7 @@ var indexTmpl = template.Must(template.New("index").Parse(`
     summary::-webkit-details-marker { display: none; }
     summary::marker { display: none; }
     summary:hover { color: #000; }
+    .count { color: #888; font-size: 0.85em; }
     a { text-decoration: none; color: #0366d6; }
     a:hover { text-decoration: underline; }
     footer { margin-top: 24px; font-size: 0.85em; color: #888; }

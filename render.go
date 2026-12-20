@@ -238,11 +238,18 @@ func assignGitHubHeadingIDs(doc ast.Node) {
 	})
 }
 
-// headingText concatenates the literal text of a heading's descendants.
+// headingText concatenates the literal text of a heading's descendants,
+// including inline code spans such as `name.ext`.
 func headingText(node ast.Node) string {
 	var sb strings.Builder
 	ast.WalkFunc(node, func(n ast.Node, entering bool) ast.WalkStatus {
-		if leaf, ok := n.(*ast.Text); ok && entering {
+		if !entering {
+			return ast.GoToNext
+		}
+		switch leaf := n.(type) {
+		case *ast.Text:
+			sb.Write(leaf.Literal)
+		case *ast.Code:
 			sb.Write(leaf.Literal)
 		}
 		return ast.GoToNext
@@ -253,6 +260,9 @@ func headingText(node ast.Node) string {
 // githubHeadingSlug reproduces GitHub's heading-anchor algorithm: lowercase,
 // turn spaces into hyphens, strip any character that isn't alphanumeric,
 // '-', or '_', then collapse repeated hyphens and trim leading/trailing ones.
+// Collapsing matches what markdown-toc-go writes in its TOC links, so a
+// heading like "Build x, then y" with a dash in the middle gets one hyphen
+// there, not two.
 func githubHeadingSlug(text string) string {
 	var sb strings.Builder
 	for _, r := range text {
